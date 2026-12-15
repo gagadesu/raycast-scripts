@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clean-mode:
+    name: clean-mode
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: clean-mode
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: clean-mode/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
